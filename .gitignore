@@ -1,0 +1,45 @@
+# Compilation files (C)
+*.o
+*.a
+*.so
+*.lo
+*.la
+*.d
+*.gcda
+*.gcno
+*.gcov
+
+# Executables
+42sh
+src/42sh
+tests/unit_tests
+
+# Autotools
+Makefile
+Makefile.in
+aclocal.m4
+autom4te.cache/
+build-aux/
+compile
+config.h
+config.h.in
+config.h.in~
+config.log
+config.status
+configure
+depcomp
+install-sh
+missing
+stamp-h1
+test-driver
+*.trs
+*.log
+.deps/
+.dirstamp
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
