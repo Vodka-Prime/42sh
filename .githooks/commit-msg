@@ -1,0 +1,8 @@
+#!/bin/sh
+MSG=$(head -n1 "$1")
+REGEX="^(build|chore|ci|docs|feat|fix|perf|refactor|style|test)(\([a-zA-Z0-9_-]+\))?: .+"
+if ! echo "$MSG" | grep -Eq "$REGEX"; then
+  echo "❌ Commit refusé : '$MSG'"
+  echo "Format attendu : type(scope): description"
+  exit 1
+fi

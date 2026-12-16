@@ -1,0 +1,41 @@
+name: Check Commit Messages
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+  push:
+
+jobs:
+  validate-commits:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check commit messages against regex
+        run: |
+          REGEX="^(build|chore|ci|docs|feat|fix|perf|refactor|style|test)(\([a-zA-Z0-9_-]+\))?: .+"
+          if [ "${{ github.event_name }}" == "pull_request" ]; then
+            COMMITS=$(git log --no-merges --format=%s ${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }})
+          elif [ "${{ github.event.before }}" == "0000000000000000000000000000000000000000" ]; then
+            COMMITS=$(git log --no-merges --format=%s ${{ github.sha }} --not --remotes=origin)
+          elif ! git cat-file -e ${{ github.event.before }}^{commit} 2>/dev/null; then
+            COMMITS=$(git log -1 --no-merges --format=%s ${{ github.sha }})
+          else
+            COMMITS=$(git log --no-merges --format=%s ${{ github.event.before }}..${{ github.sha }})
+          fi
+
+          if [ -z "$COMMITS" ]; then
+            echo "✅ Aucun nouveau commit à vérifier."
+            exit 0
+          fi
+
+          echo "$COMMITS" | while IFS= read -r msg; do
+            if ! [[ "$msg" =~ $REGEX ]]; then
+              echo "❌ Commit invalide : '$msg'"
+              echo "Format attendu : type(scope): description"
+              exit 1
+            fi
+            echo "✅ Commit valide : '$msg'"
+          done
